@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>WebSocket 测试页面</title>
+    <style>
+        #messageArea { width: 400px; height: 300px; border: 1px solid #ccc; padding: 10px; margin: 10px 0; overflow-y: auto; }
+    </style>
+</head>
+<body>
+<h3>SpringBoot WebSocket 测试</h3>
+<div>
+    用户ID：<input type="text" id="userId" placeholder="请输入用户ID">
+    <button onclick="connect()">连接服务端</button>
+    <button onclick="closeConnect()">断开连接</button>
+</div>
+<br>
+<div>
+    发送消息：<input type="text" id="sendMsg" placeholder="请输入消息">
+    <button onclick="send()">发送消息</button>
+</div>
+<div id="messageArea"></div>
+
+<script>
+    let websocket;
+
+    // 连接WebSocket
+    function connect() {
+        let userId = document.getElementById("userId").value;
+        if (!userId) { alert("请输入用户ID！"); return; }
+
+        // WebSocket连接地址（ws协议）
+        let socketUrl = "ws://localhost:8080/websocket/" + userId;
+        websocket = new WebSocket(socketUrl);
+
+        // 连接成功回调
+        websocket.onopen = function () { appendMsg("✅ 连接服务端成功！"); };
+
+        // 接收服务端消息回调
+        websocket.onmessage = function (event) { appendMsg("📩 服务端：" + event.data); };
+
+        // 连接关闭回调
+        websocket.onclose = function () { appendMsg("❌ 断开服务端连接！"); };
+
+        // 连接异常回调
+        websocket.onerror = function () { appendMsg("⚠️ 连接异常！"); };
+    }
+
+    // 发送消息
+    function send() {
+        let msg = document.getElementById("sendMsg").value;
+        if (!msg) { alert("请输入消息！"); return; }
+        websocket.send(msg);
+        appendMsg("📤 我：" + msg);
+        document.getElementById("sendMsg").value = "";
+    }
+
+    // 断开连接
+    function closeConnect() {
+        if (websocket) { websocket.close(); }
+    }
+
+    // 追加消息到页面
+    function appendMsg(msg) {
+        let area = document.getElementById("messageArea");
+        area.innerHTML += msg + "<br/>";
+        area.scrollTop = area.scrollHeight;
+    }
+</script>
+</body>
+</html>
